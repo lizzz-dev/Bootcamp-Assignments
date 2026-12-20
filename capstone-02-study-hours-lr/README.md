@@ -25,7 +25,3 @@ Streamlit application that trains a Simple Linear Regression model on `score.csv
 pip install -r requirements.txt
 streamlit run app.py
 ```
-
-## Deploy on Streamlit Community Cloud
-
-Set the main file path to `capstone-02-study-hours-lr/app.py`.
