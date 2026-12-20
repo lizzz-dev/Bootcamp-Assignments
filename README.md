@@ -1,0 +1,49 @@
+# Bootcamp Assignments
+
+A growing collection of data science and machine learning capstone projects built with Python, scikit-learn, and Streamlit.
+
+## Projects
+
+| # | Project | Topic | Stack | Key Result | Folder |
+| - | ------- | ----- | ----- | ---------- | ------ |
+| 02 | Study Hours vs. Marks | Simple Linear Regression | Python, Streamlit, scikit-learn, pandas, Matplotlib | R² = `0.9678`, MAE = `3.92`, RMSE = `4.35` (`9.25` hrs → `92.39`) | [capstone-02-study-hours-lr](./capstone-02-study-hours-lr/) |
+
+## Repository Structure
+
+```text
+Bootcamp-Assignments/
+├── .gitignore
+├── LICENSE
+├── README.md
+└── capstone-02-study-hours-lr/
+    ├── app.py
+    ├── score.csv
+    ├── requirements.txt
+    └── README.md
+```
+
+Each new capstone is added in its own self-contained folder with its dataset, `requirements.txt`, `README.md`, and runnable app.
+
+## Running a Project Locally
+
+```bash
+git clone https://github.com/lizzz-dev/Bootcamp-Assignments.git
+cd Bootcamp-Assignments
+
+python -m venv .venv
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r capstone-02-study-hours-lr/requirements.txt
+streamlit run capstone-02-study-hours-lr/app.py
+```
+
+## Author
+
+- GitHub: [@lizzz-dev](https://github.com/lizzz-dev)
+
+## License
+
+This repository is licensed under the [MIT License](./LICENSE).
