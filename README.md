@@ -7,6 +7,7 @@ A growing collection of data science and machine learning capstone projects buil
 | # | Project | Topic | Stack | Key Result | Folder |
 | - | ------- | ----- | ----- | ---------- | ------ |
 | 02 | Study Hours vs. Marks | Simple Linear Regression | Python, Streamlit, scikit-learn, pandas, Matplotlib | R² = `0.9678`, MAE = `3.92`, RMSE = `4.35` (`9.25` hrs → `92.39`) | [capstone-02-study-hours-lr](./capstone-02-study-hours-lr/) |
+| 03 | House Price Predictor | Multiple Linear Regression | Python, Streamlit, scikit-learn, pandas, Matplotlib | R² = `0.7683`, Adj. R² = `0.7435`, MAE = `$89,444`, RMSE = `$135,394` | [capstone-03-house-price-mlr](./capstone-03-house-price-mlr/) |
 
 ## Repository Structure
 
@@ -15,9 +16,14 @@ Bootcamp-Assignments/
 ├── .gitignore
 ├── LICENSE
 ├── README.md
-└── capstone-02-study-hours-lr/
+├── capstone-02-study-hours-lr/
+│   ├── app.py
+│   ├── score.csv
+│   ├── requirements.txt
+│   └── README.md
+└── capstone-03-house-price-mlr/
     ├── app.py
-    ├── score.csv
+    ├── housing.csv
     ├── requirements.txt
     └── README.md
 ```
