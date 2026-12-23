@@ -1,0 +1,160 @@
+{
+  "model_type": "sklearn.linear_model.LogisticRegression",
+  "dataset": "johnsmith88/heart-disease-dataset (UCI Cleveland, deduplicated)",
+  "raw_rows": 1025,
+  "unique_rows": 302,
+  "disease_positive_count": 138,
+  "disease_negative_count": 164,
+  "target_note": "Remapped Kaggle target==0 -> disease=1 (High Risk) after verifying clinical means.",
+  "threshold": 0.5,
+  "numeric_features": [
+    "age",
+    "trestbps",
+    "chol",
+    "thalach",
+    "oldpeak"
+  ],
+  "categorical_features": [
+    "sex",
+    "cp",
+    "fbs",
+    "restecg",
+    "exang",
+    "slope",
+    "ca",
+    "thal"
+  ],
+  "numeric_imputer_medians": {
+    "age": 55.5,
+    "trestbps": 130.0,
+    "chol": 240.5,
+    "thalach": 152.5,
+    "oldpeak": 0.8
+  },
+  "numeric_scaler_means": {
+    "age": 54.420529801324506,
+    "trestbps": 131.60264900662253,
+    "chol": 246.5,
+    "thalach": 149.56953642384107,
+    "oldpeak": 1.0430463576158941
+  },
+  "numeric_scaler_scales": {
+    "age": 9.032977242582088,
+    "trestbps": 17.534291651254144,
+    "chol": 51.66773302324759,
+    "thalach": 22.86557606226594,
+    "oldpeak": 1.1595277603360967
+  },
+  "categorical_imputer_modes": {
+    "sex": 1,
+    "cp": 0,
+    "fbs": 0,
+    "restecg": 1,
+    "exang": 0,
+    "slope": 2,
+    "ca": 0,
+    "thal": 2
+  },
+  "categorical_categories": {
+    "sex": [
+      0,
+      1
+    ],
+    "cp": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "fbs": [
+      0,
+      1
+    ],
+    "restecg": [
+      0,
+      1,
+      2
+    ],
+    "exang": [
+      0,
+      1
+    ],
+    "slope": [
+      0,
+      1,
+      2
+    ],
+    "ca": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "thal": [
+      1,
+      2,
+      3
+    ]
+  },
+  "feature_names": [
+    "age",
+    "trestbps",
+    "chol",
+    "thalach",
+    "oldpeak",
+    "sex_0",
+    "sex_1",
+    "cp_0",
+    "cp_1",
+    "cp_2",
+    "cp_3",
+    "fbs_0",
+    "fbs_1",
+    "restecg_0",
+    "restecg_1",
+    "restecg_2",
+    "exang_0",
+    "exang_1",
+    "slope_0",
+    "slope_1",
+    "slope_2",
+    "ca_0",
+    "ca_1",
+    "ca_2",
+    "ca_3",
+    "thal_1",
+    "thal_2",
+    "thal_3"
+  ],
+  "coefficients": [
+    -0.15622009818684235,
+    0.35815001889787845,
+    0.17892984462859712,
+    -0.399539783509296,
+    0.4707943262375921,
+    -0.7124678995016679,
+    0.7081919831730448,
+    1.1253279318581522,
+    0.16960789920694277,
+    -0.5983423644846898,
+    -0.700869382909027,
+    0.13193251604524608,
+    -0.1362084323738684,
+    0.14385834661860888,
+    -0.24099434640828524,
+    0.09286008346105412,
+    -0.36933385726871965,
+    0.3650579409400972,
+    -0.062080447063013425,
+    0.5745758561405258,
+    -0.5167713254061345,
+    -1.5947265210511825,
+    0.3609068591750751,
+    0.961825925189744,
+    0.26771782035774183,
+    -0.36801864197588713,
+    -0.4567915240652433,
+    0.8205342497125078
+  ],
+  "intercept": -0.00848285052857678
+}

@@ -10,6 +10,7 @@ A growing collection of data science and machine learning capstone projects buil
 | 03 | House Price Predictor | Multiple Linear Regression | Python, Streamlit, scikit-learn, pandas, Matplotlib | R² = `0.7683`, Adj. R² = `0.7435`, MAE = `$89,444`, RMSE = `$135,394` | [capstone-03-house-price-mlr](./capstone-03-house-price-mlr/) |
 | 04 | E-Commerce Sales Dashboard | Live Google Sheets Admin UI | Next.js, TypeScript, Tailwind CSS, Recharts, `googleapis` | 5-Second Rule KPIs, two-way Sheets API v4 sync, 24-row seed | [capstone-04-ecommerce-dashboard](./capstone-04-ecommerce-dashboard/) |
 | 05 | Advertising Sales Model | Polynomial Regression | Python, Streamlit, scikit-learn, pandas, Matplotlib | Deg 2 Test R² = `0.9869` vs Linear `0.8994` (`-64%` RMSE) | [capstone-05-advertising-poly](./capstone-05-advertising-poly/) |
+| 06 | Cardiac Risk Screening | Full-Stack Logistic Regression | Next.js, TypeScript, Tailwind CSS, scikit-learn | Verified `target` mapping, `0.00e+00` sklearn parity, log-odds breakdown | [capstone-06-heart-disease](./capstone-06-heart-disease/) |
 
 ## Repository Structure
 
@@ -33,10 +34,15 @@ Bootcamp-Assignments/
 │   ├── src/
 │   ├── package.json
 │   └── README.md
-└── capstone-05-advertising-poly/
-    ├── app.py
-    ├── advertising.csv
-    ├── requirements.txt
+├── capstone-05-advertising-poly/
+│   ├── app.py
+│   ├── advertising.csv
+│   ├── requirements.txt
+│   └── README.md
+└── capstone-06-heart-disease/
+    ├── model/
+    ├── src/
+    ├── package.json
     └── README.md
 ```
 
