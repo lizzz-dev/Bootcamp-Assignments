@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import fs from "node:fs";
 import path from "node:path";
 import { google } from "googleapis";
@@ -11,7 +12,18 @@ import {
 import { loadSeedOrders, parseOrderRows } from "./seed";
 import { extractSpreadsheetId, maskSpreadsheetId } from "./utils";
 
+// Prefer IPv4 on Windows/Node to avoid intermittent IPv6 TLS disconnects against googleapis.com
+try {
+  dns.setDefaultResultOrder("ipv4first");
+} catch {
+  // Ignore if unsupported by runtime
+}
+
 const SHEETS_SCOPE = ["https://www.googleapis.com/auth/spreadsheets"];
+
+// Preserve the last healthy live fetch across transient TLS/network blips
+let lastLiveOrders: Order[] | null = null;
+let lastLiveFetchedAt: string | null = null;
 
 interface ResolvedConfig {
   spreadsheetId: string | null;
@@ -102,6 +114,35 @@ function createSheetsClient(config: ResolvedConfig) {
   throw new Error("Google Sheets credentials are not configured.");
 }
 
+function isTransientNetworkError(error: unknown): boolean {
+  const msg = (error instanceof Error ? error.message : String(error ?? "")).toLowerCase();
+  return (
+    msg.includes("socket disconnected") ||
+    msg.includes("econnreset") ||
+    msg.includes("etimedout") ||
+    msg.includes("enotfound") ||
+    msg.includes("eai_again") ||
+    msg.includes("fetch failed") ||
+    msg.includes("network")
+  );
+}
+
+async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      lastError = error;
+      if (!isTransientNetworkError(error) || attempt === maxAttempts) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 350 * attempt));
+    }
+  }
+  throw lastError;
+}
+
 function friendlySheetsError(error: unknown, config: ResolvedConfig): { message: string; hint: string; code: string } {
   const errObj = error as { code?: number; status?: number; message?: string; response?: { status?: number } };
   const status = errObj?.code ?? errObj?.status ?? errObj?.response?.status;
@@ -130,6 +171,14 @@ function friendlySheetsError(error: unknown, config: ResolvedConfig): { message:
       code: "TAB_NOT_FOUND",
       message: `Tab "${config.tabName}" was not found in the spreadsheet.`,
       hint: `Rename your first sheet tab to "${config.tabName}" or update GOOGLE_SHEET_TAB in .env.local.`,
+    };
+  }
+
+  if (isTransientNetworkError(error)) {
+    return {
+      code: "NETWORK_BLIP",
+      message: "Temporary connection hiccup talking to Google Sheets.",
+      hint: "Click Refresh in a moment to retry the live sync.",
     };
   }
 
@@ -163,10 +212,12 @@ export async function fetchOrdersPayload(): Promise<DashboardPayload> {
   }
 
   try {
-    const sheets = createSheetsClient(config);
-    const res = await sheets.spreadsheets.values.get({
-      spreadsheetId: config.spreadsheetId,
-      range: safeRange(config.tabName, "A:G"),
+    const res = await withRetry(async () => {
+      const sheets = createSheetsClient(config);
+      return sheets.spreadsheets.values.get({
+        spreadsheetId: config.spreadsheetId!,
+        range: safeRange(config.tabName, "A:G"),
+      });
     });
 
     const rows = (res.data.values as string[][] | undefined) ?? [];
@@ -187,6 +238,10 @@ export async function fetchOrdersPayload(): Promise<DashboardPayload> {
     const missingHeaders = EXPECTED_HEADERS.filter((h) => !foundHeaders.includes(h.toLowerCase()));
     const orders = parseOrderRows(rows.map((r) => r.map((c) => String(c ?? ""))));
 
+    // Cache last healthy live snapshot for transient TLS blip recovery
+    lastLiveOrders = orders;
+    lastLiveFetchedAt = fetchedAt;
+
     return {
       orders,
       source: "google-sheets",
@@ -202,13 +257,16 @@ export async function fetchOrdersPayload(): Promise<DashboardPayload> {
     };
   } catch (error) {
     const friendly = friendlySheetsError(error, config);
+    const hasCache = Boolean(lastLiveOrders && friendly.code === "NETWORK_BLIP");
     return {
-      orders: loadSeedOrders(),
-      source: "preview",
-      fetchedAt,
+      orders: hasCache ? lastLiveOrders! : loadSeedOrders(),
+      source: hasCache ? "google-sheets" : "preview",
+      fetchedAt: hasCache && lastLiveFetchedAt ? lastLiveFetchedAt : fetchedAt,
       spreadsheetIdMasked: maskSpreadsheetId(config.spreadsheetId),
       tabName: config.tabName,
-      warning: `${friendly.message} ${friendly.hint}`,
+      warning: hasCache
+        ? "Showing your last synced Google Sheet snapshot after a temporary network blip. Click Refresh to sync again."
+        : `${friendly.message} ${friendly.hint}`,
       warningCode: friendly.code,
       serviceAccountEmail: config.serviceAccountEmail,
     };
@@ -223,7 +281,6 @@ export async function appendOrderToSheet(
     return { source: "preview", order };
   }
 
-  const sheets = createSheetsClient(config);
   const values = [
     [
       order.orderId,
@@ -236,23 +293,27 @@ export async function appendOrderToSheet(
     ],
   ];
 
-  const res = await sheets.spreadsheets.values.append({
-    spreadsheetId: config.spreadsheetId,
-    range: safeRange(config.tabName, "A:G"),
-    valueInputOption: "USER_ENTERED",
-    insertDataOption: "INSERT_ROWS",
-    requestBody: { values },
+  const res = await withRetry(async () => {
+    const sheets = createSheetsClient(config);
+    return sheets.spreadsheets.values.append({
+      spreadsheetId: config.spreadsheetId!,
+      range: safeRange(config.tabName, "A:G"),
+      valueInputOption: "USER_ENTERED",
+      insertDataOption: "INSERT_ROWS",
+      requestBody: { values },
+    });
   });
 
   const updatedRange = res.data.updates?.updatedRange ?? "";
   const rowMatch = /!A(\d+):/.exec(updatedRange);
-  return {
-    source: "google-sheets",
-    order: {
-      ...order,
-      rowNumber: rowMatch ? Number.parseInt(rowMatch[1], 10) : undefined,
-    },
+  const created: Order = {
+    ...order,
+    rowNumber: rowMatch ? Number.parseInt(rowMatch[1], 10) : undefined,
   };
+  if (lastLiveOrders) {
+    lastLiveOrders = [created, ...lastLiveOrders];
+  }
+  return { source: "google-sheets", order: created };
 }
 
 export async function updateOrderStatusInSheet(
@@ -264,10 +325,12 @@ export async function updateOrderStatusInSheet(
     return { source: "preview", updated: true };
   }
 
-  const sheets = createSheetsClient(config);
-  const res = await sheets.spreadsheets.values.get({
-    spreadsheetId: config.spreadsheetId,
-    range: safeRange(config.tabName, "A:G"),
+  const res = await withRetry(async () => {
+    const sheets = createSheetsClient(config);
+    return sheets.spreadsheets.values.get({
+      spreadsheetId: config.spreadsheetId!,
+      range: safeRange(config.tabName, "A:G"),
+    });
   });
 
   const rows = (res.data.values as string[][] | undefined) ?? [];
@@ -288,12 +351,21 @@ export async function updateOrderStatusInSheet(
 
   if (!targetRow) return { source: "google-sheets", updated: false };
 
-  await sheets.spreadsheets.values.update({
-    spreadsheetId: config.spreadsheetId,
-    range: safeRange(config.tabName, `${statusColLetter}${targetRow}`),
-    valueInputOption: "USER_ENTERED",
-    requestBody: { values: [[newStatus]] },
+  await withRetry(async () => {
+    const sheets = createSheetsClient(config);
+    return sheets.spreadsheets.values.update({
+      spreadsheetId: config.spreadsheetId!,
+      range: safeRange(config.tabName, `${statusColLetter}${targetRow}`),
+      valueInputOption: "USER_ENTERED",
+      requestBody: { values: [[newStatus]] },
+    });
   });
+
+  if (lastLiveOrders) {
+    lastLiveOrders = lastLiveOrders.map((o) =>
+      o.orderId === orderId ? { ...o, status: newStatus } : o
+    );
+  }
 
   return { source: "google-sheets", updated: true };
 }
@@ -325,10 +397,12 @@ export async function checkSheetHealth(): Promise<HealthCheckResult> {
   }
 
   try {
-    const sheets = createSheetsClient(config);
-    const meta = await sheets.spreadsheets.get({
-      spreadsheetId: config.spreadsheetId,
-      fields: "properties.title,sheets.properties.title",
+    const meta = await withRetry(async () => {
+      const sheets = createSheetsClient(config);
+      return sheets.spreadsheets.get({
+        spreadsheetId: config.spreadsheetId!,
+        fields: "properties.title,sheets.properties.title",
+      });
     });
 
     const availableTabs = (meta.data.sheets ?? [])
@@ -341,9 +415,12 @@ export async function checkSheetHealth(): Promise<HealthCheckResult> {
     let rowCount = 0;
 
     if (tabFound) {
-      const valuesRes = await sheets.spreadsheets.values.get({
-        spreadsheetId: config.spreadsheetId,
-        range: safeRange(config.tabName, "A:G"),
+      const valuesRes = await withRetry(async () => {
+        const sheets = createSheetsClient(config);
+        return sheets.spreadsheets.values.get({
+          spreadsheetId: config.spreadsheetId!,
+          range: safeRange(config.tabName, "A:G"),
+        });
       });
       const rows = (valuesRes.data.values as string[][] | undefined) ?? [];
       if (rows.length > 0) {

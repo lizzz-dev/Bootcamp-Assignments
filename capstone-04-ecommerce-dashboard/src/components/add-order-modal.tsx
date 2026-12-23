@@ -92,7 +92,7 @@ export function AddOrderModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-zinc-950/40 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-black/40"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -100,7 +100,7 @@ export function AddOrderModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-order-title"
-        className="animate-modal-in relative z-10 w-full max-w-lg rounded-2xl border border-border bg-card shadow-2xl"
+        className="animate-modal-in relative z-10 w-full max-w-lg rounded-xl border border-border bg-card shadow-lg"
       >
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div>

@@ -2,42 +2,297 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =====================================================================
+   Studio Admin / next-shadcn-admin-dashboard inspired theme system
+   Supports Light/Dark + 4 authentic presets: default, tangerine, soft-pop, brutalist
+   ===================================================================== */
+
 @layer base {
   :root {
-    --background: 240 5% 97.5%;
-    --foreground: 240 10% 3.9%;
+    --radius: 0.625rem;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
+    --card-foreground: 0 0% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 9%;
+    --primary: 0 0% 9%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 94.5%;
-    --accent-foreground: 240 5.9% 10%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 239 84% 67%;
-    --radius: 0.75rem;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 63.9%;
+    --chart-1: 0 0% 72%;
+    --chart-2: 0 0% 48%;
+    --chart-3: 0 0% 30%;
+    --chart-4: 0 0% 22%;
+    --chart-5: 0 0% 14%;
+    --sidebar: 0 0% 97.6%;
+    --sidebar-foreground: 0 0% 9%;
+    --sidebar-primary: 0 0% 9%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 0 0% 93.5%;
+    --sidebar-accent-foreground: 0 0% 9%;
+    --sidebar-border: 0 0% 90.5%;
+    --sidebar-ring: 0 0% 63.9%;
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.04);
   }
 
   .dark {
-    --background: 240 10% 3.9%;
+    --background: 0 0% 7.5%;
     --foreground: 0 0% 98%;
-    --card: 240 6% 7%;
+    --card: 0 0% 10.5%;
     --card-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 13.5%;
+    --popover: 0 0% 10.5%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 92%;
+    --primary-foreground: 0 0% 9%;
+    --secondary: 0 0% 15.5%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 13.5%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 14.5%;
+    --muted: 0 0% 15.5%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 0 0% 15.5%;
     --accent-foreground: 0 0% 98%;
-    --border: 240 3.7% 16.5%;
-    --input: 240 3.7% 18%;
-    --ring: 239 84% 67%;
+    --destructive: 0 70% 62%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 18%;
+    --input: 0 0% 21%;
+    --ring: 0 0% 45%;
+    --chart-1: 0 0% 82%;
+    --chart-2: 0 0% 56%;
+    --chart-3: 0 0% 42%;
+    --chart-4: 0 0% 32%;
+    --chart-5: 0 0% 24%;
+    --sidebar: 0 0% 6%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 0 0% 96%;
+    --sidebar-primary-foreground: 0 0% 9%;
+    --sidebar-accent: 0 0% 14.5%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-ring: 0 0% 45%;
+  }
+
+  /* Tangerine preset */
+  :root[data-theme-preset="tangerine"] {
+    --radius: 0.625rem;
+    --background: 210 25% 94%;
+    --foreground: 0 0% 20%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 20%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 20%;
+    --primary: 20 82% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 20% 96%;
+    --secondary-foreground: 220 15% 32%;
+    --muted: 214 25% 96%;
+    --muted-foreground: 220 10% 44%;
+    --accent: 212 32% 90%;
+    --accent-foreground: 235 58% 36%;
+    --destructive: 8 76% 54%;
+    --border: 216 18% 87%;
+    --input: 216 20% 91%;
+    --ring: 20 82% 52%;
+    --chart-1: 218 35% 68%;
+    --chart-2: 20 68% 66%;
+    --chart-3: 222 36% 49%;
+    --chart-4: 225 34% 40%;
+    --chart-5: 228 38% 31%;
+    --sidebar: 214 25% 89%;
+    --sidebar-foreground: 0 0% 20%;
+    --sidebar-primary: 20 82% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 212 32% 84%;
+    --sidebar-accent-foreground: 235 58% 32%;
+    --sidebar-border: 214 20% 82%;
+    --sidebar-ring: 20 82% 52%;
+  }
+
+  .dark[data-theme-preset="tangerine"] {
+    --background: 225 22% 16%;
+    --foreground: 0 0% 92%;
+    --card: 228 22% 20%;
+    --card-foreground: 0 0% 92%;
+    --popover: 228 20% 18%;
+    --popover-foreground: 0 0% 92%;
+    --primary: 20 82% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 228 20% 24%;
+    --secondary-foreground: 0 0% 92%;
+    --muted: 228 18% 23%;
+    --muted-foreground: 220 10% 68%;
+    --accent: 228 28% 27%;
+    --accent-foreground: 216 42% 84%;
+    --destructive: 8 76% 60%;
+    --border: 228 18% 29%;
+    --input: 228 18% 29%;
+    --ring: 20 82% 55%;
+    --chart-1: 218 42% 70%;
+    --chart-2: 20 72% 65%;
+    --chart-3: 222 44% 56%;
+    --chart-4: 225 40% 48%;
+    --chart-5: 228 42% 40%;
+    --sidebar: 228 24% 13%;
+    --sidebar-foreground: 0 0% 92%;
+    --sidebar-primary: 20 82% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 228 26% 24%;
+    --sidebar-accent-foreground: 216 42% 84%;
+    --sidebar-border: 228 20% 24%;
+    --sidebar-ring: 20 82% 55%;
+  }
+
+  /* Soft Pop preset */
+  :root[data-theme-preset="soft-pop"] {
+    --radius: 0.9rem;
+    --background: 72 22% 96%;
+    --foreground: 0 0% 5%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 5%;
+    --primary: 245 78% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 173 58% 42%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 93%;
+    --muted-foreground: 0 0% 28%;
+    --accent: 43 96% 62%;
+    --accent-foreground: 0 0% 5%;
+    --destructive: 8 78% 52%;
+    --border: 0 0% 12%;
+    --input: 0 0% 45%;
+    --ring: 245 78% 58%;
+    --chart-1: 245 78% 58%;
+    --chart-2: 173 58% 42%;
+    --chart-3: 43 96% 52%;
+    --chart-4: 340 82% 58%;
+    --chart-5: 145 68% 42%;
+    --sidebar: 72 22% 94%;
+    --sidebar-foreground: 0 0% 5%;
+    --sidebar-primary: 245 78% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 43 96% 62%;
+    --sidebar-accent-foreground: 0 0% 5%;
+    --sidebar-border: 0 0% 12%;
+    --sidebar-ring: 245 78% 58%;
+  }
+
+  .dark[data-theme-preset="soft-pop"] {
+    --background: 0 0% 4%;
+    --foreground: 0 0% 98%;
+    --card: 222 20% 13%;
+    --card-foreground: 0 0% 98%;
+    --popover: 222 20% 13%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 245 75% 70%;
+    --primary-foreground: 0 0% 5%;
+    --secondary: 173 60% 55%;
+    --secondary-foreground: 0 0% 5%;
+    --muted: 0 0% 20%;
+    --muted-foreground: 0 0% 78%;
+    --accent: 45 96% 65%;
+    --accent-foreground: 0 0% 5%;
+    --destructive: 8 78% 62%;
+    --border: 0 0% 35%;
+    --input: 0 0% 65%;
+    --ring: 245 75% 70%;
+    --chart-1: 245 75% 70%;
+    --chart-2: 173 60% 55%;
+    --chart-3: 45 96% 62%;
+    --chart-4: 340 82% 65%;
+    --chart-5: 145 68% 55%;
+    --sidebar: 0 0% 4%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 245 75% 70%;
+    --sidebar-primary-foreground: 0 0% 5%;
+    --sidebar-accent: 45 96% 65%;
+    --sidebar-accent-foreground: 0 0% 5%;
+    --sidebar-border: 0 0% 45%;
+    --sidebar-ring: 245 75% 70%;
+  }
+
+  /* Brutalist preset */
+  :root[data-theme-preset="brutalist"] {
+    --radius: 0px;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 0 84% 52%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 55 98% 56%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 93%;
+    --muted-foreground: 0 0% 24%;
+    --accent: 222 92% 48%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 0% 0%;
+    --border: 0 0% 0%;
+    --input: 0 0% 0%;
+    --ring: 0 84% 52%;
+    --chart-1: 0 84% 52%;
+    --chart-2: 55 98% 52%;
+    --chart-3: 222 92% 48%;
+    --chart-4: 138 72% 42%;
+    --chart-5: 312 72% 46%;
+    --sidebar: 0 0% 93%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-primary: 0 84% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 222 92% 48%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 0%;
+    --sidebar-ring: 0 84% 52%;
+    --shadow-xs: 3px 3px 0px 0px hsl(0 0% 0% / 1);
+    --shadow-sm: 4px 4px 0px 0px hsl(0 0% 0% / 1);
+  }
+
+  .dark[data-theme-preset="brutalist"] {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 14%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 14%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 0 84% 58%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 55 98% 56%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 20%;
+    --muted-foreground: 0 0% 82%;
+    --accent: 222 92% 58%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 0% 100%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
+    --ring: 0 84% 58%;
+    --chart-1: 0 84% 58%;
+    --chart-2: 55 98% 56%;
+    --chart-3: 222 92% 58%;
+    --chart-4: 138 72% 52%;
+    --chart-5: 312 72% 58%;
+    --sidebar: 0 0% 0%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 0 84% 58%;
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 222 92% 58%;
+    --sidebar-accent-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 100%;
+    --sidebar-ring: 0 84% 58%;
+    --shadow-xs: 3px 3px 0px 0px hsl(0 0% 100% / 0.9);
+    --shadow-sm: 4px 4px 0px 0px hsl(0 0% 100% / 0.9);
   }
 
   * {
@@ -47,10 +302,11 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior-y: none;
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-sidebar text-foreground font-sans;
   }
 }
 
@@ -77,54 +333,38 @@
   background: hsl(var(--muted-foreground) / 0.5);
 }
 
-@keyframes subtle-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
-}
-
-.animate-live-dot {
-  animation: subtle-pulse 2s ease-in-out infinite;
-}
-
 @keyframes slide-in-right {
   from {
     transform: translateX(100%);
-    opacity: 0.6;
   }
   to {
     transform: translateX(0);
-    opacity: 1;
   }
 }
 
 .animate-slide-in-right {
-  animation: slide-in-right 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slide-in-right 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: scale(0.97) translateY(8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(0);
   }
 }
 
 .animate-modal-in {
-  animation: modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modal-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Subtle Recharts tooltip & grid polish */
+/* Studio Admin Recharts polish */
 .recharts-cartesian-grid-horizontal line {
   stroke: hsl(var(--border));
-  stroke-dasharray: 3 3;
+  stroke-opacity: 0.8;
 }
 
 .recharts-text {

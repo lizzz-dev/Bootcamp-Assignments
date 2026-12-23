@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import {
-  ArrowRight,
   ArrowUpDown,
+  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   Download,
+  Plus,
   Search,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -17,7 +18,6 @@ import {
   cn,
   formatCurrency,
   formatDate,
-  getInitials,
   triggerCsvDownload,
 } from "@/lib/utils";
 import { ORDER_STATUSES, type Order, type OrderStatus } from "@/lib/types";
@@ -27,6 +27,7 @@ interface OrdersTableProps {
   mode: "recent" | "full";
   initialStatusFilter?: OrderStatus | "All";
   onViewAll?: () => void;
+  onOpenAddOrder?: () => void;
   onSelectOrder: (order: Order) => void;
   onUpdateStatus?: (orderId: string, status: OrderStatus) => Promise<void>;
   tabName?: string;
@@ -34,27 +35,12 @@ interface OrdersTableProps {
 
 type SortKey = "orderDate" | "amountUsd" | "orderId" | "customerName" | "status";
 
-const AVATAR_TONES = [
-  "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300",
-  "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  "bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  "bg-violet-500/10 text-violet-700 dark:text-violet-300",
-];
-
-function avatarTone(name: string): string {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = (hash * 31 + name.charCodeAt(i)) | 0;
-  }
-  return AVATAR_TONES[Math.abs(hash) % AVATAR_TONES.length];
-}
-
 export function OrdersTable({
   orders,
   mode,
   initialStatusFilter = "All",
   onViewAll,
+  onOpenAddOrder,
   onSelectOrder,
   onUpdateStatus,
   tabName = "Orders",
@@ -73,23 +59,27 @@ export function OrdersTable({
     setPage(1);
   }, [initialStatusFilter]);
 
-  const categories = React.useMemo(() => {
-    return Array.from(new Set(orders.map((o) => o.category))).sort();
-  }, [orders]);
+  const categories = React.useMemo(
+    () => Array.from(new Set(orders.map((o) => o.category))).sort(),
+    [orders]
+  );
 
   const statusCounts = React.useMemo(() => {
-    const counts: Record<string, number> = { All: orders.length, Completed: 0, Pending: 0, Cancelled: 0 };
+    const counts: Record<string, number> = {
+      All: orders.length,
+      Completed: 0,
+      Pending: 0,
+      Cancelled: 0,
+    };
     for (const o of orders) counts[o.status] = (counts[o.status] ?? 0) + 1;
     return counts;
   }, [orders]);
 
   const filtered = React.useMemo(() => {
-    if (mode === "recent") return orders.slice(0, 5);
-
     const q = search.trim().toLowerCase();
     const list = orders.filter((o) => {
       if (statusFilter !== "All" && o.status !== statusFilter) return false;
-      if (categoryFilter !== "All" && o.category !== categoryFilter) return false;
+      if (mode === "full" && categoryFilter !== "All" && o.category !== categoryFilter) return false;
       if (q) {
         const hay = `${o.orderId} ${o.customerName} ${o.productName} ${o.category}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -97,7 +87,7 @@ export function OrdersTable({
       return true;
     });
 
-    return [...list].sort((a, b) => {
+    const sorted = [...list].sort((a, b) => {
       let cmp = 0;
       if (sortKey === "amountUsd") {
         cmp = a.amountUsd - b.amountUsd;
@@ -111,6 +101,8 @@ export function OrdersTable({
       }
       return sortDir === "asc" ? cmp : -cmp;
     });
+
+    return mode === "recent" ? sorted.slice(0, 5) : sorted;
   }, [orders, mode, search, statusFilter, categoryFilter, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -138,41 +130,64 @@ export function OrdersTable({
   };
 
   const handleExportCsv = () => {
-    const csv = buildCsvContent(filtered);
-    triggerCsvDownload(`ecommerce-orders-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+    const csv = buildCsvContent(mode === "recent" ? orders : filtered);
+    triggerCsvDownload(`orders-${new Date().toISOString().slice(0, 10)}.csv`, csv);
   };
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="flex flex-col gap-3 border-b border-border/70 pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <Card className="min-w-0 overflow-hidden xl:col-span-12">
+      {/* Studio Admin header */}
+      <CardHeader className="flex flex-row items-start justify-between gap-3 pb-3">
         <div>
-          <CardTitle>{mode === "recent" ? "Recent Orders" : "All Orders"}</CardTitle>
-          <CardDescription className="mt-0.5">
+          <CardTitle className="text-muted-foreground text-sm font-normal">
+            {mode === "recent" ? "Recent Orders" : "All Orders"}
+          </CardTitle>
+          <CardDescription className="mt-1 text-foreground text-xl leading-none tracking-tight tabular-nums">
             {mode === "recent"
-              ? `Showing the 5 most recent records from the ${tabName} tab · Click a row to inspect`
-              : `${filtered.length} matching order${filtered.length === 1 ? "" : "s"} out of ${orders.length} total`}
+              ? `${displayed.length} latest records`
+              : `${filtered.length} matching orders`}
           </CardDescription>
         </div>
 
-        {mode === "recent" && onViewAll ? (
-          <Button variant="outline" size="sm" onClick={onViewAll} className="self-start sm:self-auto">
-            View all {orders.length} orders
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Button>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleExportCsv}>
-              <Download className="h-3.5 w-3.5" />
-              Export CSV
+        <div className="flex items-center gap-1.5">
+          {mode === "recent" && onViewAll && (
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={onViewAll}
+              title="Open full orders ledger"
+              aria-label="Open full orders ledger"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Button>
-          </div>
-        )}
+          )}
+          <Button
+            variant="outline"
+            size="icon-sm"
+            onClick={handleExportCsv}
+            title="Download CSV"
+            aria-label="Download orders CSV"
+          >
+            <Download className="h-3.5 w-3.5" />
+          </Button>
+          {onOpenAddOrder && (
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={onOpenAddOrder}
+              title="Add new order"
+              aria-label="Add new order"
+            >
+              <Plus className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
       </CardHeader>
 
-      {mode === "full" && (
-        <div className="flex flex-col gap-3 border-b border-border/70 bg-background/50 px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
-          {/* Status tabs */}
-          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card p-0.5 self-start">
+      <CardContent className="flex flex-col gap-3 px-0 pb-0">
+        {/* Studio Admin ToggleGroup toolbar */}
+        <div className="flex flex-col gap-2.5 px-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="inline-flex flex-wrap items-center gap-1 rounded-lg bg-muted p-1 self-start">
             {(["All", ...ORDER_STATUSES] as const).map((st) => (
               <button
                 key={st}
@@ -182,134 +197,144 @@ export function OrdersTable({
                   setPage(1);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-all",
+                  "rounded-md border px-2.5 py-1 text-xs transition-all",
                   statusFilter === st
-                    ? "bg-secondary text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "border-border bg-background text-foreground shadow-sm font-medium"
+                    : "border-transparent text-foreground/60 hover:text-foreground"
                 )}
               >
                 {st}
-                <span className="tabular-nums text-[10.5px] text-muted-foreground">
+                <span className="ml-1.5 tabular-nums text-[10.5px] text-muted-foreground">
                   {statusCounts[st] ?? 0}
                 </span>
               </button>
             ))}
           </div>
 
-          {/* Search & Category filter */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative flex-1 sm:w-64 sm:flex-none">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search ID, customer, product…"
-                className="h-8 w-full rounded-lg border border-input bg-card pl-8 pr-3 text-[12.5px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
-              />
-            </div>
+            {mode === "full" && (
+              <>
+                <div className="relative flex-1 sm:w-56 sm:flex-none">
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => {
+                      setSearch(e.target.value);
+                      setPage(1);
+                    }}
+                    placeholder="Search ID, customer…"
+                    className="h-8 w-full rounded-md border border-input bg-background pl-8 pr-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
+                  />
+                </div>
+                <select
+                  value={categoryFilter}
+                  onChange={(e) => {
+                    setCategoryFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  aria-label="Filter by category"
+                  className="h-8 rounded-md border border-input bg-background px-2.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
+                >
+                  <option value="All">All Categories</option>
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
 
-            <select
-              value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
-                setPage(1);
-              }}
-              aria-label="Filter by category"
-              className="h-8 rounded-lg border border-input bg-card px-2.5 text-[12.5px] text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={() => toggleSort("orderDate")}
+              title="Toggle sort by date"
+              aria-label="Toggle sort by date"
             >
-              <option value="All">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
+              <ArrowUpDown className="h-3.5 w-3.5" />
+            </Button>
           </div>
         </div>
-      )}
 
-      <CardContent className="p-0">
+        {/* Hairline table */}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[680px] text-left text-[13px]">
-            <thead>
-              <tr className="border-b border-border/70 bg-muted/35 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                <th className="px-5 py-3">
+          <table className="w-full min-w-[680px] text-left text-[13.5px]">
+            <thead className="border-t border-border">
+              <tr className="h-11 text-[13px] text-foreground">
+                <th className="px-5 font-normal">
                   {mode === "full" ? (
                     <button
                       type="button"
                       onClick={() => toggleSort("orderId")}
-                      className="inline-flex items-center gap-1 hover:text-foreground"
+                      className="inline-flex items-center gap-1 hover:opacity-75"
                     >
-                      Order ID <ArrowUpDown className="h-3 w-3" />
+                      Order <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
                     </button>
                   ) : (
-                    "Order ID"
+                    "Order"
                   )}
                 </th>
-                <th className="px-4 py-3">
+                <th className="px-4 font-normal">
                   {mode === "full" ? (
                     <button
                       type="button"
                       onClick={() => toggleSort("customerName")}
-                      className="inline-flex items-center gap-1 hover:text-foreground"
+                      className="inline-flex items-center gap-1 hover:opacity-75"
                     >
-                      Customer <ArrowUpDown className="h-3 w-3" />
+                      Customer <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
                     </button>
                   ) : (
                     "Customer"
                   )}
                 </th>
-                <th className="px-4 py-3">Product &amp; Category</th>
-                <th className="px-4 py-3 text-right">
-                  {mode === "full" ? (
-                    <button
-                      type="button"
-                      onClick={() => toggleSort("amountUsd")}
-                      className="inline-flex items-center justify-end gap-1 hover:text-foreground"
-                    >
-                      Amount <ArrowUpDown className="h-3 w-3" />
-                    </button>
-                  ) : (
-                    "Amount"
-                  )}
-                </th>
-                <th className="px-4 py-3">
+                <th className="px-4 font-normal">
                   {mode === "full" ? (
                     <button
                       type="button"
                       onClick={() => toggleSort("status")}
-                      className="inline-flex items-center gap-1 hover:text-foreground"
+                      className="inline-flex items-center gap-1 hover:opacity-75"
                     >
-                      Status <ArrowUpDown className="h-3 w-3" />
+                      Status <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
                     </button>
                   ) : (
                     "Status"
                   )}
                 </th>
-                <th className="px-5 py-3 text-right">
+                <th className="px-4 font-normal text-right">
+                  {mode === "full" ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleSort("amountUsd")}
+                      className="inline-flex items-center justify-end gap-1 hover:opacity-75"
+                    >
+                      Total <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
+                    </button>
+                  ) : (
+                    "Total"
+                  )}
+                </th>
+                <th className="px-5 font-normal text-right">
                   {mode === "full" ? (
                     <button
                       type="button"
                       onClick={() => toggleSort("orderDate")}
-                      className="inline-flex items-center justify-end gap-1 hover:text-foreground"
+                      className="inline-flex items-center justify-end gap-1 hover:opacity-75"
                     >
-                      Date <ArrowUpDown className="h-3 w-3" />
+                      Date <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
                     </button>
                   ) : (
-                    "Order Date"
+                    "Date"
                   )}
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody>
               {displayed.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-xs text-muted-foreground">
-                    No matching orders found. Adjust filters or click &ldquo;New Order&rdquo; to add one.
+                <tr className="border-t border-border/60">
+                  <td colSpan={5} className="h-24 px-5 text-center text-xs text-muted-foreground">
+                    No orders found.
                   </td>
                 </tr>
               ) : (
@@ -317,39 +342,21 @@ export function OrdersTable({
                   <tr
                     key={order.orderId}
                     onClick={() => onSelectOrder(order)}
-                    className="group cursor-pointer transition-colors hover:bg-accent/45"
+                    className="cursor-pointer border-t border-border/60 transition-colors hover:bg-muted/40"
                   >
-                    <td className="px-5 py-3.5 whitespace-nowrap">
-                      <span className="font-mono text-[12px] font-medium text-foreground">
+                    <td className="px-5 py-3">
+                      <div className="font-mono text-[12.5px] font-medium leading-none text-foreground">
                         {order.orderId}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          className={cn(
-                            "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-semibold",
-                            avatarTone(order.customerName)
-                          )}
-                        >
-                          {getInitials(order.customerName)}
-                        </span>
-                        <span className="font-medium text-foreground group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                          {order.customerName}
-                        </span>
                       </div>
-                    </td>
-                    <td className="px-4 py-3.5">
-                      <div className="font-medium text-foreground leading-snug">
+                      <div className="mt-1 truncate max-w-[230px] text-[11.5px] text-muted-foreground">
                         {order.productName}
                       </div>
-                      <div className="text-[11px] text-muted-foreground">{order.category}</div>
                     </td>
-                    <td className="px-4 py-3.5 text-right whitespace-nowrap font-semibold text-foreground tabular-nums">
-                      {formatCurrency(order.amountUsd, 2)}
+                    <td className="px-4 py-3 whitespace-nowrap text-foreground">
+                      {order.customerName}
                     </td>
                     <td
-                      className="px-4 py-3.5 whitespace-nowrap"
+                      className="px-4 py-3 whitespace-nowrap"
                       onClick={(e) => {
                         if (mode === "full" && onUpdateStatus) e.stopPropagation();
                       }}
@@ -363,17 +370,17 @@ export function OrdersTable({
                             handleQuickStatus(order.orderId, e.target.value as OrderStatus)
                           }
                           className={cn(
-                            "h-7 cursor-pointer rounded-full border px-2.5 text-[11.5px] font-medium focus:outline-none focus:ring-2 focus:ring-ring/40",
+                            "h-6 cursor-pointer rounded-full border bg-transparent px-2 text-[11px] font-medium focus:outline-none focus:ring-2 focus:ring-ring/40",
                             order.status === "Completed" &&
-                              "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+                              "border-green-700/25 text-green-700 dark:border-green-300/25 dark:text-green-300",
                             order.status === "Pending" &&
-                              "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+                              "border-amber-700/30 text-amber-700 dark:border-amber-300/30 dark:text-amber-300",
                             order.status === "Cancelled" &&
-                              "border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-400"
+                              "border-destructive/30 text-destructive"
                           )}
                         >
                           {ORDER_STATUSES.map((st) => (
-                            <option key={st} value={st} className="bg-card text-foreground">
+                            <option key={st} value={st} className="bg-popover text-popover-foreground">
                               {st}
                             </option>
                           ))}
@@ -382,7 +389,10 @@ export function OrdersTable({
                         <StatusBadge status={order.status} />
                       )}
                     </td>
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap text-[12px] text-muted-foreground tabular-nums">
+                    <td className="px-4 py-3 text-right whitespace-nowrap font-medium text-foreground tabular-nums">
+                      {formatCurrency(order.amountUsd, 2)}
+                    </td>
+                    <td className="px-5 py-3 text-right whitespace-nowrap text-[12.5px] text-muted-foreground tabular-nums">
                       {formatDate(order.orderDate)}
                     </td>
                   </tr>
@@ -392,34 +402,53 @@ export function OrdersTable({
           </table>
         </div>
 
-        {mode === "full" && filtered.length > pageSize && (
-          <div className="flex items-center justify-between border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-            <span className="tabular-nums">
-              Page {safePage} of {totalPages} · Showing {(safePage - 1) * pageSize + 1}–
-              {Math.min(safePage * pageSize, filtered.length)} of {filtered.length}
-            </span>
-            <div className="flex items-center gap-1.5">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={safePage <= 1}
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-                Prev
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={safePage >= totalPages}
-              >
-                Next
-                <ChevronRight className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
-        )}
+        {/* Footer */}
+        <div className="flex items-center justify-between gap-4 border-t border-border/60 px-5 py-3 text-xs text-muted-foreground">
+          <span className="tabular-nums">
+            {mode === "recent"
+              ? `Viewing ${displayed.length} out of ${orders.length} orders`
+              : `Viewing ${displayed.length} out of ${filtered.length} orders`}
+          </span>
+
+          {mode === "recent" && onViewAll ? (
+            <button
+              type="button"
+              onClick={onViewAll}
+              className="inline-flex items-center gap-1 font-medium text-foreground hover:underline"
+            >
+              View all orders
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          ) : (
+            filtered.length > pageSize && (
+              <div className="flex items-center gap-1.5">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage <= 1}
+                  className="h-7 px-2"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Prev
+                </Button>
+                <span className="px-1.5 tabular-nums">
+                  {safePage} / {totalPages}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage >= totalPages}
+                  className="h-7 px-2"
+                >
+                  Next
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            )
+          )}
+        </div>
       </CardContent>
     </Card>
   );

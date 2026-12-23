@@ -13,24 +13,30 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CartPulse — Live Google Sheets E-Commerce Dashboard",
+  title: "Store Overview — Orders Admin",
   description:
-    "Real-time E-Commerce Sales & Order Admin Dashboard connected to Google Sheets via Service Account.",
+    "E-Commerce sales and order management dashboard backed by Google Sheets.",
   icons: {
     icon: "/icon.svg",
   },
 };
 
-// Prevent flash of incorrect theme before hydration
+// Prevent flash of incorrect theme mode or preset before hydration
 const themeInitScript = `
 (function() {
   try {
-    var stored = localStorage.getItem('cartpulse-theme');
+    var mode = localStorage.getItem('cartpulse-theme');
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (stored === 'dark' || (!stored && prefersDark)) {
+    if (mode === 'dark' || (!mode && prefersDark)) {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
+    }
+    var preset = localStorage.getItem('cartpulse-preset');
+    if (preset && preset !== 'default') {
+      document.documentElement.setAttribute('data-theme-preset', preset);
+    } else {
+      document.documentElement.removeAttribute('data-theme-preset');
     }
   } catch (e) {}
 })();

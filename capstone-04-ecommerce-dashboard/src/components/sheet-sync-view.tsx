@@ -6,10 +6,8 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  Database,
   Download,
   RefreshCw,
-  ShieldCheck,
   XCircle,
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -25,8 +23,7 @@ interface SheetSyncViewProps {
 
 const ENV_TEMPLATE = `GOOGLE_SHEET_ID=your_google_spreadsheet_id_here
 GOOGLE_SHEET_TAB=Orders
-GOOGLE_SERVICE_ACCOUNT_EMAIL=my-dashboard-bot@your-project-id.iam.gserviceaccount.com
-GOOGLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\\nYOUR_KEY\\n-----END PRIVATE KEY-----\\n"`;
+GOOGLE_APPLICATION_CREDENTIALS=./secrets/service-account.json`;
 
 export function SheetSyncView({ orders, onAfterTest }: SheetSyncViewProps) {
   const [health, setHealth] = React.useState<HealthCheckResult | null>(null);
@@ -60,7 +57,7 @@ export function SheetSyncView({ orders, onAfterTest }: SheetSyncViewProps) {
         setTimeout(() => setCopiedHeaders(false), 1800);
       }
     } catch {
-      // Clipboard blocked in some non-HTTPS contexts
+      // Clipboard blocked in restricted contexts
     }
   };
 
@@ -70,46 +67,32 @@ export function SheetSyncView({ orders, onAfterTest }: SheetSyncViewProps) {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Live Diagnostics Card */}
+    <div className="space-y-4">
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/70 pb-4">
-          <div className="flex items-start gap-3">
-            <div
-              className={cn(
-                "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                health?.connected
-                  ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                  : health?.configured
-                    ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                    : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-              )}
-            >
-              <Database className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <CardTitle>Connection Diagnostics</CardTitle>
-                <Badge
-                  variant={
-                    health?.connected
-                      ? "success"
-                      : health?.configured
-                        ? "danger"
-                        : "warning"
-                  }
-                >
-                  {health?.connected
-                    ? "Live Google Sheet Connected"
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="text-[15px] font-medium">Connection Diagnostics</CardTitle>
+              <Badge
+                variant={
+                  health?.connected
+                    ? "success"
                     : health?.configured
-                      ? "Connection Issue"
-                      : "Sample Preview Mode"}
-                </Badge>
-              </div>
-              <CardDescription className="mt-1">
-                {health?.hint ?? "Checking Google Sheets API v4 configuration…"}
-              </CardDescription>
+                      ? "danger"
+                      : "warning"
+                }
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                {health?.connected
+                  ? "Connected"
+                  : health?.configured
+                    ? "Connection Issue"
+                    : "Preview Mode"}
+              </Badge>
             </div>
+            <CardDescription className="mt-1">
+              {health?.hint ?? "Checking Google Sheets API v4 configuration…"}
+            </CardDescription>
           </div>
 
           <div className="flex items-center gap-2">
@@ -134,21 +117,21 @@ export function SheetSyncView({ orders, onAfterTest }: SheetSyncViewProps) {
 
         <CardContent className="pt-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border border-border/80 bg-background/60 p-3">
-              <div className="text-[11px] font-medium text-muted-foreground">Spreadsheet</div>
-              <div className="mt-1 truncate text-[13px] font-semibold text-foreground">
-                {health?.spreadsheetTitle ?? (health?.spreadsheetIdMasked ? health.spreadsheetIdMasked : "Not configured")}
+            <div className="rounded-lg border border-border bg-muted/30 p-3">
+              <div className="text-[11px] text-muted-foreground">Spreadsheet</div>
+              <div className="mt-1 truncate text-[13px] font-medium text-foreground">
+                {health?.spreadsheetTitle ?? health?.spreadsheetIdMasked ?? "Not configured"}
               </div>
             </div>
-            <div className="rounded-lg border border-border/80 bg-background/60 p-3">
-              <div className="text-[11px] font-medium text-muted-foreground">Target Tab</div>
-              <div className="mt-1 font-mono text-[13px] font-semibold text-foreground">
+            <div className="rounded-lg border border-border bg-muted/30 p-3">
+              <div className="text-[11px] text-muted-foreground">Target Tab</div>
+              <div className="mt-1 font-mono text-[13px] font-medium text-foreground">
                 {health?.tabName ?? "Orders"}
               </div>
             </div>
-            <div className="rounded-lg border border-border/80 bg-background/60 p-3">
-              <div className="text-[11px] font-medium text-muted-foreground">Auth Method</div>
-              <div className="mt-1 text-[13px] font-semibold text-foreground">
+            <div className="rounded-lg border border-border bg-muted/30 p-3">
+              <div className="text-[11px] text-muted-foreground">Auth Method</div>
+              <div className="mt-1 text-[13px] font-medium text-foreground">
                 {health?.authMethod === "inline-env"
                   ? "Inline .env.local Keys"
                   : health?.authMethod === "credentials-file"
@@ -156,37 +139,36 @@ export function SheetSyncView({ orders, onAfterTest }: SheetSyncViewProps) {
                     : "None (CSV Fallback)"}
               </div>
             </div>
-            <div className="rounded-lg border border-border/80 bg-background/60 p-3">
-              <div className="text-[11px] font-medium text-muted-foreground">Rows Loaded</div>
-              <div className="mt-1 text-[13px] font-semibold text-foreground tabular-nums">
+            <div className="rounded-lg border border-border bg-muted/30 p-3">
+              <div className="text-[11px] text-muted-foreground">Rows Loaded</div>
+              <div className="mt-1 text-[13px] font-medium text-foreground tabular-nums">
                 {health?.rowCount ?? orders.length} rows
               </div>
             </div>
           </div>
 
           {health?.error && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-rose-500/30 bg-rose-500/5 p-3.5 text-[12.5px] text-rose-700 dark:text-rose-400">
+            <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 p-3.5 text-[12.5px] text-destructive">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <div>
-                <div className="font-semibold">{health.error}</div>
+                <div className="font-medium">{health.error}</div>
                 {health.hint && <p className="mt-0.5 opacity-90">{health.hint}</p>}
               </div>
             </div>
           )}
 
-          {/* Schema validator */}
           <div className="mt-5">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-[12px] font-semibold text-foreground">
+              <span className="text-xs font-medium text-foreground">
                 Required Row 1 Schema (7 Columns)
               </span>
               <button
                 type="button"
                 onClick={() => copyText(EXPECTED_HEADERS.join("\t"), "headers")}
-                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                className="inline-flex items-center gap-1 text-xs font-medium text-foreground hover:underline"
               >
                 {copiedHeaders ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                {copiedHeaders ? "Copied TSV headers!" : "Copy headers for Sheets"}
+                {copiedHeaders ? "Copied TSV headers!" : "Copy headers"}
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -198,14 +180,14 @@ export function SheetSyncView({ orders, onAfterTest }: SheetSyncViewProps) {
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11.5px]",
                       missing
-                        ? "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400"
-                        : "border-emerald-500/25 bg-emerald-500/5 text-foreground"
+                        ? "border-destructive/30 bg-destructive/5 text-destructive"
+                        : "border-border bg-muted/40 text-foreground"
                     )}
                   >
                     {missing ? (
-                      <XCircle className="h-3.5 w-3.5 text-rose-500" />
+                      <XCircle className="h-3.5 w-3.5 text-destructive" />
                     ) : (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-green-700 dark:text-green-300" />
                     )}
                     {header}
                   </span>
@@ -216,64 +198,57 @@ export function SheetSyncView({ orders, onAfterTest }: SheetSyncViewProps) {
         </CardContent>
       </Card>
 
-      {/* Setup Guide + Golden Permission Rule */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Card className="xl:col-span-7">
           <CardHeader className="pb-3">
-            <CardTitle>Connect Your Live Google Sheet (4 Steps)</CardTitle>
+            <CardTitle className="text-[15px] font-medium">
+              Service Account Setup Checklist
+            </CardTitle>
             <CardDescription>
-              Follow these assignment steps to turn your spreadsheet into a real-time cloud database.
+              Follow these 4 steps to connect any Google Sheet as your live cloud database.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 text-[13px]">
+          <CardContent className="space-y-3 text-[13px]">
             {[
               {
                 step: "1",
-                title: "Create your Google Sheet database",
-                desc: 'Create a spreadsheet named "My Dashboard Database" and name the first tab "Orders". Click "Seed CSV" above and use File → Import in Google Sheets to load all 24 sample rows.',
+                title: "Create spreadsheet & Orders tab",
+                desc: 'Name your Google Sheet "My Dashboard Database" and rename the first tab to "Orders". Import data/orders-seed.csv via File → Import.',
               },
               {
                 step: "2",
-                title: "Enable Sheets API & create a Service Account",
-                desc: "In Google Cloud Console, create a project, enable the Google Sheets API, then go to IAM & Admin → Service Accounts → Create → Keys → Add Key (JSON) and download the file.",
+                title: "Enable Sheets API & download JSON key",
+                desc: "In Google Cloud Console, enable Google Sheets API, create a Service Account, and download its JSON key into secrets/service-account.json.",
               },
               {
                 step: "3",
                 title: "The Golden Permission Rule (CRITICAL)",
-                desc: "Copy the Service Account client_email (e.g. my-dashboard-bot@project.iam.gserviceaccount.com). Open your Google Sheet, click Share, paste that email, and assign Editor permission.",
+                desc: "Open your Google Sheet, click Share, paste the service account client_email, and assign Editor permission.",
                 highlight: true,
               },
               {
                 step: "4",
-                title: "Add credentials to .env.local & restart",
-                desc: "Copy .env.example to .env.local, paste your Sheet ID and Service Account details, restart npm run dev, and click Test Connection above.",
+                title: "Configure .env.local & test",
+                desc: "Paste GOOGLE_SHEET_ID and credential path into .env.local (gitignored), restart the server, and click Test Connection above.",
               },
             ].map((item) => (
               <div
                 key={item.step}
                 className={cn(
-                  "flex gap-3.5 rounded-xl border p-3.5",
+                  "flex gap-3 rounded-lg border p-3.5",
                   item.highlight
-                    ? "border-amber-500/40 bg-amber-500/[0.04]"
-                    : "border-border/80 bg-background/50"
+                    ? "border-amber-700/30 bg-amber-500/5"
+                    : "border-border bg-muted/20"
                 )}
               >
-                <span
-                  className={cn(
-                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11.5px] font-semibold",
-                    item.highlight
-                      ? "bg-amber-500 text-white"
-                      : "bg-primary text-primary-foreground"
-                  )}
-                >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-primary text-[11px] font-medium text-primary-foreground">
                   {item.step}
                 </span>
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-1.5 font-semibold text-foreground">
+                <div className="space-y-0.5">
+                  <div className="font-medium text-foreground">
                     {item.title}
-                    {item.highlight && <ShieldCheck className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />}
                   </div>
-                  <p className="text-[12px] leading-relaxed text-muted-foreground">{item.desc}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{item.desc}</p>
                 </div>
               </div>
             ))}
@@ -283,29 +258,28 @@ export function SheetSyncView({ orders, onAfterTest }: SheetSyncViewProps) {
         <Card className="xl:col-span-5 flex flex-col">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-2">
-              <CardTitle>.env.local Template</CardTitle>
+              <CardTitle className="text-[15px] font-medium">.env.local Template</CardTitle>
               <Button variant="outline" size="sm" onClick={() => copyText(ENV_TEMPLATE, "env")}>
                 {copiedEnv ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 {copiedEnv ? "Copied" : "Copy"}
               </Button>
             </div>
             <CardDescription>
-              Saved strictly locally and ignored by Git. Supports either inline keys or{" "}
-              <code className="font-mono text-[11px]">GOOGLE_APPLICATION_CREDENTIALS</code>.
+              Stored locally and ignored by Git. Never commit service account keys.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-1 space-y-3">
-            <pre className="overflow-x-auto rounded-lg border border-border bg-zinc-950 p-3.5 font-mono text-[11px] leading-relaxed text-zinc-100">
+            <pre className="overflow-x-auto rounded-lg border border-border bg-muted p-3.5 font-mono text-[11.5px] leading-relaxed text-foreground">
               {ENV_TEMPLATE}
             </pre>
-            <div className="rounded-lg border border-border/80 bg-background/60 p-3 text-[11.5px] text-muted-foreground space-y-1">
-              <div className="font-semibold text-foreground">Two-way sync enabled</div>
-              <p>
-                Once connected, adding a new order or changing an order&apos;s status in CartPulse
-                writes straight back to your Google Sheet using the official{" "}
-                <code className="font-mono text-[11px]">googleapis</code> SDK.
-              </p>
-            </div>
+            {health?.serviceAccountEmail && (
+              <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs">
+                <div className="text-muted-foreground">Active Service Account</div>
+                <div className="mt-1 break-all font-mono text-[11.5px] font-medium text-foreground">
+                  {health.serviceAccountEmail}
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
