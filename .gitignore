@@ -2,3 +2,13 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+
+# Node.js / Next.js & local secrets
+node_modules/
+.next/
+.env
+.env.local
+.env.*.local
+secrets/
+*service-account*.json
+*credentials*.json

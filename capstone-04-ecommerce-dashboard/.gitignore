@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment secrets (NEVER commit!)
+.env
+.env.local
+.env.*.local
+
+# Google Cloud Service Account keys (NEVER commit!)
+secrets/
+*service-account*.json
+*credentials*.json
+*.pem
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

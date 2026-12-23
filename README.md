@@ -8,6 +8,7 @@ A growing collection of data science and machine learning capstone projects buil
 | - | ------- | ----- | ----- | ---------- | ------ |
 | 02 | Study Hours vs. Marks | Simple Linear Regression | Python, Streamlit, scikit-learn, pandas, Matplotlib | R² = `0.9678`, MAE = `3.92`, RMSE = `4.35` (`9.25` hrs → `92.39`) | [capstone-02-study-hours-lr](./capstone-02-study-hours-lr/) |
 | 03 | House Price Predictor | Multiple Linear Regression | Python, Streamlit, scikit-learn, pandas, Matplotlib | R² = `0.7683`, Adj. R² = `0.7435`, MAE = `$89,444`, RMSE = `$135,394` | [capstone-03-house-price-mlr](./capstone-03-house-price-mlr/) |
+| 04 | E-Commerce Sales Dashboard | Live Google Sheets Admin UI | Next.js, TypeScript, Tailwind CSS, Recharts, `googleapis` | 5-Second Rule KPIs, two-way Sheets API v4 sync, 24-row seed | [capstone-04-ecommerce-dashboard](./capstone-04-ecommerce-dashboard/) |
 
 ## Repository Structure
 
@@ -21,10 +22,15 @@ Bootcamp-Assignments/
 │   ├── score.csv
 │   ├── requirements.txt
 │   └── README.md
-└── capstone-03-house-price-mlr/
-    ├── app.py
-    ├── housing.csv
-    ├── requirements.txt
+├── capstone-03-house-price-mlr/
+│   ├── app.py
+│   ├── housing.csv
+│   ├── requirements.txt
+│   └── README.md
+└── capstone-04-ecommerce-dashboard/
+    ├── data/orders-seed.csv
+    ├── src/
+    ├── package.json
     └── README.md
 ```
 

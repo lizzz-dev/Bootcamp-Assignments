@@ -1,0 +1,25 @@
+Order_ID,Customer_Name,Product_Name,Category,Amount_USD,Status,Order_Date
+ORD-1001,Amina Tariq,Mechanical Keycap Set,Accessories,79.00,Completed,2026-07-04
+ORD-1002,Marcus Chen,Studio Monitor Lamp,Home Office,145.00,Completed,2026-07-12
+ORD-1003,Hannah Brooks,ANC Wireless Earbuds,Audio & Wearables,189.00,Completed,2026-07-23
+ORD-1004,David Patel,Smart Desk Plug (4-Pack),Smart Home,64.00,Cancelled,2026-07-29
+ORD-1005,Sofia Alvarez,Ultrawide 34-Inch Monitor,Electronics,529.00,Completed,2026-08-06
+ORD-1006,Liam O'Connor,Ergonomic Mesh Chair,Home Office,389.00,Completed,2026-08-14
+ORD-1007,Priya Nair,USB-C Thunderbolt Dock,Accessories,159.00,Completed,2026-08-22
+ORD-1008,Noah Williams,Smart LED Light Strip,Smart Home,58.00,Completed,2026-08-30
+ORD-1009,Maya Lin,Over-Ear Noise Headphones,Audio & Wearables,279.00,Completed,2026-09-05
+ORD-1010,Omar Hassan,Compact 4K Webcam,Electronics,199.00,Completed,2026-09-14
+ORD-1011,Claire Bennett,Standing Desk Converter,Home Office,269.00,Cancelled,2026-09-19
+ORD-1012,Ethan Park,GaN 140W Charging Hub,Accessories,99.00,Completed,2026-09-27
+ORD-1013,Zara Ahmed,Fitness Tracker Pro,Audio & Wearables,229.00,Completed,2026-10-03
+ORD-1014,Lucas Meyer,Portable 15.6-Inch Display,Electronics,289.00,Completed,2026-10-12
+ORD-1015,Chloe Kim,Smart Thermostat v3,Smart Home,249.00,Completed,2026-10-21
+ORD-1016,Daniel Rivera,Walnut Laptop Stand,Home Office,119.00,Completed,2026-10-28
+ORD-1017,Nadia Rossi,Mini PC Workstation,Electronics,679.00,Completed,2026-11-06
+ORD-1018,Bilal Siddiqui,Smart Doorbell Camera,Smart Home,179.00,Pending,2026-11-15
+ORD-1019,Grace Foster,Braided HDMI 2.1 Cable,Accessories,42.00,Completed,2026-11-24
+ORD-1020,Kenji Sato,Bluetooth Turntable,Audio & Wearables,319.00,Cancelled,2026-12-03
+ORD-1021,Elena Petrov,Dual Monitor Gas Arm,Home Office,164.00,Completed,2026-12-09
+ORD-1022,Tariq Mahmood,27-Inch 4K Color Monitor,Electronics,489.00,Pending,2026-12-14
+ORD-1023,Olivia Grant,Titanium Smartwatch,Audio & Wearables,349.00,Completed,2026-12-19
+ORD-1024,Samir Kapoor,Smart Air Purifier,Smart Home,229.00,Pending,2026-12-23
