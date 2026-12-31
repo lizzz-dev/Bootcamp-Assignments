@@ -12,6 +12,7 @@ A growing collection of data science and machine learning capstone projects buil
 | 05 | Advertising Sales Model | Polynomial Regression | Python, Streamlit, scikit-learn, pandas, Matplotlib | Deg 2 Test R² = `0.9869` vs Linear `0.8994` (`-64%` RMSE) | [capstone-05-advertising-poly](./capstone-05-advertising-poly/) |
 | 06 | Cardiac Risk Screening | Full-Stack Logistic Regression | Next.js, TypeScript, Tailwind CSS, scikit-learn | Verified `target` mapping, `0.00e+00` sklearn parity, log-odds breakdown | [capstone-06-heart-disease](./capstone-06-heart-disease/) |
 | 07 | Loan Approval Prediction | K-Nearest Neighbors (KNN) | Next.js, TypeScript, Tailwind CSS, FastAPI, scikit-learn | Tuned `k=16` Test Acc = `0.8537` vs Default `0.8455`, Confusion Matrix plots | [capstone-07-loan-approval-knn](./capstone-07-loan-approval-knn/) |
+| 08 | Daily Brew Assistant | System Prompt vs User Prompt Chatbot | Next.js, TypeScript, Tailwind CSS | Barista persona, menu/hours, off-topic guardrails, live prompt inspector | [capstone-08-coffee-shop-chatbot](./capstone-08-coffee-shop-chatbot/) |
 
 ## Repository Structure
 
@@ -51,6 +52,10 @@ Bootcamp-Assignments/
     ├── src/
     ├── package.json
     ├── requirements.txt
+    └── README.md
+└── capstone-08-coffee-shop-chatbot/
+    ├── src/
+    ├── package.json
     └── README.md
 ```
 
